@@ -48,9 +48,14 @@ it('reads typed text back by kind, refusing what the game would refuse', () => {
     expect(parseText(setting({ kind: 'list', item: 'string' }), 'a\n12')).toEqual({ value: ['a', '12'] });
     expect(parseText(setting({ kind: 'list', item: 'boolean' }), 'true\nfalse')).toEqual({ value: [true, false] });
     expect(parseText(setting({ kind: 'list', item: 'string' }), '')).toEqual({ value: [] });
-    //An empty list does not say what it holds: use the current value, then the text
+    //An empty list does not say what it holds: use the current value, else keep the text as typed
     expect(parseText(setting({ kind: 'list', default: [], value: ['7'] }), '8')).toEqual({ value: ['8'] });
-    expect(parseText(setting({ kind: 'list', default: [], value: [] }), '8\n9')).toEqual({ value: [8, 9] });
+    expect(parseText(setting({ kind: 'list', default: [], value: [7] }), '8')).toEqual({ value: [8] });
+    expect(parseText(setting({ kind: 'list', default: [], value: [] }), '001')).toEqual({ value: ['001'] });
+    //Padding and empty items of a text list survive an edit; only the closing newline is dropped
+    expect(parseText(setting({ kind: 'list', item: 'string' }), ' A \n\nb\n')).toEqual({ value: [' A ', '', 'b'] });
+    expect(parseText(setting({}), '9007199254740993')).toHaveProperty('error');
+    expect(controlFor(setting({ kind: 'list', item: 'string', default: ['a'], value: ['a\nb'] }))).toBe('readonly');
     expect(toText([1, 2])).toBe('1\n2');
     expect(toText(false)).toBe('false');
 });
@@ -112,6 +117,9 @@ it('accepts only well formed changes', () => {
         expect(saveSchema.safeParse({ changes: [change] }).success, JSON.stringify(change)).toBe(false);
     }
     expect(saveSchema.safeParse({ changes: [] }).success).toBe(false);
+    //The game holds up to 2000 overrides, so one save may carry that many
+    const many = Array.from({ length: 2000 }, (_, i) => ({ key: `demo.k${i}`, value: i }));
+    expect(saveSchema.safeParse({ changes: many }).success).toBe(true);
 });
 
 it('writes one audit line for a save', () => {

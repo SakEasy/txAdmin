@@ -41,7 +41,7 @@ export default function AegisGameSettingsPage() {
         if (!data) throw new Error('empty_response');
         if ('error' in data) throw new Error(data.error);
         return data;
-    }, { revalidateOnFocus: false });
+    }, { revalidateOnFocus: false, revalidateOnReconnect: false });
     const data = swr.data;
 
     const onDraft = useCallback((key: string, draft: AegisDraft | undefined) => {
@@ -172,8 +172,8 @@ export default function AegisGameSettingsPage() {
                 </div>
 
                 <div className="text-sm text-muted-foreground">
-                    Saved changes apply to the running server without a restart, except the {restartCount} marked
-                    "Needs restart". {uncheckedCount} settings have not been checked for this yet.
+                    Saved changes apply to the running server at once, except the {restartCount} marked
+                    "Needs restart or rejoin". {uncheckedCount} settings have not been checked for this yet.
                     They are stored by the game server and are not written into files; each row names the file that
                     holds its default. Server startup settings are in <code>{data.serverCfg ?? 'server.cfg'}</code>:{' '}
                     {hasPerm('server.cfg.editor')

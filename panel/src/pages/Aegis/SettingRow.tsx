@@ -133,7 +133,7 @@ function SettingRow({ setting, label, draft, error, disabled, onDraft }: Setting
                         <code className="break-all">{setting.key}</code>
                         {setting.changed && <Badge variant="secondary">Changed</Badge>}
                         {pending && <Badge variant="outline" className="text-warning-inline">Not saved</Badge>}
-                        {label?.live === false && <Badge variant="outline" className="text-info-inline">Needs restart</Badge>}
+                        {label?.live === false && <Badge variant="outline" className="text-info-inline">Needs restart or rejoin</Badge>}
                         {setting.client && <span title="This value is sent to players' games">Sent to players</span>}
                         {control === 'readonly' && <span>Read only: this table can only be changed in its file</span>}
                     </div>

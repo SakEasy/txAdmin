@@ -8,7 +8,7 @@ export const saveSchema = z.object({
     changes: z.array(z.union([
         z.object({ key: settingKey, value: z.union([scalar, z.array(scalar).max(256)]) }).strict(),
         z.object({ key: settingKey, unset: z.literal(true) }).strict(),
-    ])).min(1).max(500),
+    ])).min(1).max(2000),
 }).strict();
 
 

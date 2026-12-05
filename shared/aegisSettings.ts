@@ -9,7 +9,12 @@ export const controlFor = (setting: AegisSetting): AegisControl => {
     if (!setting.settable || setting.kind === 'other') return 'readonly';
     if (setting.kind === 'boolean') return 'switch';
     if (setting.kind === 'integer' || setting.kind === 'float') return 'number';
-    if (setting.kind === 'list') return 'list';
+    if (setting.kind === 'list') {
+        //One line per item cannot hold an item that has a line break of its own
+        const broken = [setting.value, setting.default].some((list) => Array.isArray(list)
+            && list.some((item) => typeof item === 'string' && item.includes('\n')));
+        return broken ? 'readonly' : 'list';
+    }
     if (typeof setting.default === 'string' && /^#[0-9a-f]{6}$/i.test(setting.default)) return 'colour';
     return /(^|\.)key$|Key$/.test(setting.key) ? 'key' : 'text';
 };
@@ -30,16 +35,17 @@ const parseScalar = (kind: AegisSetting['item'], text: string) => {
         const value = Number(text);
         if (!text.trim() || !Number.isFinite(value)) return { error: 'Enter a number.' };
         if (kind === 'integer' && !Number.isInteger(value)) return { error: 'Enter a whole number.' };
+        if (kind === 'integer' && !Number.isSafeInteger(value)) return { error: 'This number is too large to send exactly.' };
         return { value };
     }
     return { value: text };
 };
 
 
-const listItemKind = (setting: AegisSetting, lines: string[]): AegisSetting['item'] => {
+//A list that is empty by default does not say what it holds: follow its current value, else keep text
+const listItemKind = (setting: AegisSetting): AegisSetting['item'] => {
     if (setting.item) return setting.item;
-    const current = Array.isArray(setting.value) ? setting.value[0] : undefined;
-    const sample = current ?? (lines.every((line) => Number.isFinite(Number(line))) ? 0 : '');
+    const sample = Array.isArray(setting.value) ? setting.value[0] : undefined;
     if (typeof sample === 'number') return 'float';
     return typeof sample === 'boolean' ? 'boolean' : 'string';
 };
@@ -49,8 +55,13 @@ export const parseText = (setting: AegisSetting, text: string): { value: AegisVa
     if (setting.kind !== 'list') {
         return parseScalar(setting.kind === 'other' ? undefined : setting.kind, text);
     }
-    const lines = text.split('\n').map((line) => line.trim()).filter((line) => line !== '');
-    const kind = listItemKind(setting, lines);
+    const kind = listItemKind(setting);
+    let lines = text.split('\n');
+    if (kind === 'string') {
+        if (lines[lines.length - 1] === '') lines.pop();
+    } else {
+        lines = lines.map((line) => line.trim()).filter((line) => line !== '');
+    }
     const values: (boolean | number | string)[] = [];
     for (const [index, line] of lines.entries()) {
         const parsed = parseScalar(kind, line);

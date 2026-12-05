@@ -12,7 +12,7 @@ export type AegisSetting = {
     settable: boolean;
     source?: string;
 };
-//live: false means the value only takes effect after a restart
+//live: false means the value takes effect only after a restart or at the player's next join
 export type AegisSettingLabel = { label?: string; help?: string; live?: boolean };
 export type AegisLabels = {
     modules?: Record<string, string>;

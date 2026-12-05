@@ -11,7 +11,7 @@ This fork keeps txAdmin's UI and MIT licence. Our code lives in files and folder
 | Permission `aegis.settings` | `core/modules/AdminStore/index.js` |
 | Hooks | `core/routes/index.ts`, `core/modules/WebServer/router.ts`, `MainRouter.tsx`, `DesktopNavbar.tsx`, `MainSheets.tsx` |
 
-The page shows every setting the running Aegis server declares, read from the server itself (`GET /Aegis/config/schema` on its dev API), so a new setting appears without a change here. Controls follow the declared type; tables that cannot be set are shown read only. A save sends one batch (`POST /Aegis/config/batch`) that applies as one revision or not at all, and writes one action log line. Friendly names, descriptions and the "needs restart" mark come from the game's labels file; a setting without an entry shows its technical name.
+The page shows every setting the running Aegis server declares, read from the server itself (`GET /Aegis/config/schema` on its dev API), so a new setting appears without a change here. Controls follow the declared type; tables that cannot be set are shown read only. A save sends one batch (`POST /Aegis/config/batch`) that applies as one revision or not at all, and writes one action log line. Friendly names, descriptions and the "needs restart or rejoin" mark come from the game's labels file; a setting without an entry shows its technical name.
 
 It needs a server whose Aegis has those two routes, and the token from the server data folder (`secrets/dev.cfg`), so it only works where the dev API is enabled. The browser never sees the token. No setting names or values of any game are stored in this repository.
 
