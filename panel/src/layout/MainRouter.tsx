@@ -22,6 +22,7 @@ import SettingsPage from "@/pages/Settings/SettingsPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import DiagnosticsPage from "@/pages/Diagnostics/DiagnosticsPage";
 import AdvancedPage from "@/pages/AdvancedPage";
+import AegisGameSettingsPage from "@/pages/Aegis/GameSettingsPage";
 
 
 type RouteType = {
@@ -86,6 +87,13 @@ const allRoutes: RouteType[] = [
         title: 'Action Log',
         permission: 'txadmin.log.view',
         Page: <SystemLogPage pageName="action" />
+    },
+
+    {
+        path: '/aegis/game-settings',
+        title: 'Game Settings',
+        permission: 'aegis.settings',
+        Page: <AegisGameSettingsPage />
     },
 
     //Server Routes

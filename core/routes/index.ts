@@ -70,6 +70,7 @@ export { default as serverLog } from './serverLog.js';
 export { default as serverLogPartial } from './serverLogPartial.js';
 
 export { default as host_status } from './hostStatus';
+export { get as aegis_getGameSettings, save as aegis_saveGameSettings } from './aegis/gameSettings';
 
 export {
     get as dev_get,

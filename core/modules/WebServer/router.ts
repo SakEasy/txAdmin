@@ -77,6 +77,10 @@ export default () => {
     //CFG Editor
     router.post('/cfgEditor/save', apiAuthMw, routes.cfgEditor_save);
 
+    //Aegis
+    router.get('/aegis/gameSettings', apiAuthMw, routes.aegis_getGameSettings);
+    router.post('/aegis/gameSettings', apiAuthMw, routes.aegis_saveGameSettings);
+
     //Control routes
     router.post('/intercom/:scope', intercomAuthMw, routes.intercom);
 

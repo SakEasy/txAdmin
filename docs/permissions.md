@@ -31,3 +31,4 @@ The permissions are saved in the `txData/admins.json` file and can be edited thr
 - `players.teleport`: Teleport self or a player.
 - `players.troll`: Use the Troll Menu.
 - `players.remove_ids`: Remove IDs/HWIDs of player from the database.
+- `aegis.settings`: View and change Aegis game settings (the Game Settings page).

@@ -109,6 +109,9 @@ export default function DesktopNavbar() {
                     <HeaderMenuItem href="/settings" disabled={!hasPerm('settings.view')}>
                         Settings
                     </HeaderMenuItem>
+                    <HeaderMenuItem href="/aegis/game-settings" disabled={!hasPerm('aegis.settings')}>
+                        Game Settings
+                    </HeaderMenuItem>
                 </NavigationMenuList>
             </NavigationMenu>
 
