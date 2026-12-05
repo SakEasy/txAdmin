@@ -32,3 +32,4 @@ The permissions are saved in the `txData/admins.json` file and can be edited thr
 - `players.troll`: Use the Troll Menu.
 - `players.remove_ids`: Remove IDs/HWIDs of player from the database.
 - `aegis.settings`: View and change Aegis game settings (the Game Settings page).
+- `aegis.settings.permissions`: With `aegis.settings`, also change the settings that decide who is staff or what staff may do. Nobody but the master account and `all_permissions` holders has it until it is granted.

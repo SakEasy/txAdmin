@@ -15,7 +15,7 @@ import { useBackendApi } from "@/hooks/fetch";
 import { setUrlHash } from "@/lib/navigation";
 import { buildChanges, matchesSearch, toText, type AegisDraft } from "@shared/aegisSettings";
 import type { ApiToastResp } from "@shared/genericApiTypes";
-import type { AegisGameSettingsResp, AegisGameSettingsSaveReq, AegisSetting } from "@shared/aegisApiTypes";
+import { AEGIS_STAFF_RULES_PERMISSION, type AegisGameSettingsResp, type AegisGameSettingsSaveReq, type AegisSetting } from "@shared/aegisApiTypes";
 import SettingRow from "./SettingRow";
 
 //A search for one letter would otherwise draw every row of every module at once
@@ -94,6 +94,7 @@ export default function AegisGameSettingsPage() {
     const uncheckedCount = data?.settings.filter((s) => labels[s.key]?.live === undefined).length ?? 0;
     const errorKeys = Object.keys(errors);
     const readOnly = isSaving || !!data?.cloud;
+    const mayChangeStaffRules = hasPerm(AEGIS_STAFF_RULES_PERMISSION);
 
     const save = () => {
         setIsSaving(true);
@@ -228,6 +229,7 @@ export default function AegisGameSettingsPage() {
                                             draft={drafts[setting.key]}
                                             error={errors[setting.key]}
                                             disabled={readOnly}
+                                            locked={!mayChangeStaffRules && setting.guarded !== false}
                                             onDraft={onDraft}
                                         />
                                     ))}

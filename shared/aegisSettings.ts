@@ -107,3 +107,10 @@ export const matchesSearch = (
 
 
 export const sourcePath = (source: string | undefined) => (source ?? '').replace(/^@+/, '');
+
+
+//Anything the game has not marked as open needs the staff rules permission, unknown keys included
+export const guardedKeys = (changes: AegisChange[], settings: Pick<AegisSetting, 'key' | 'guarded'>[]) => {
+    const open = new Set(settings.filter((setting) => setting.guarded === false).map((setting) => setting.key));
+    return changes.map((change) => change.key).filter((key) => !open.has(key));
+};

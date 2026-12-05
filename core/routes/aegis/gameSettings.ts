@@ -6,7 +6,8 @@ import consoleFactory from '@lib/console';
 import { AuthedCtx } from '@modules/WebServer/ctxTypes';
 import { describeChanges, parseDevToken, saveSchema } from '@lib/aegis/gameSettings';
 import type { ApiToastResp } from '@shared/genericApiTypes';
-import type { AegisChange, AegisGameSettingsResp } from '@shared/aegisApiTypes';
+import { guardedKeys } from '@shared/aegisSettings';
+import { AEGIS_STAFF_RULES_PERMISSION, type AegisChange, type AegisGameSettingsResp, type AegisSetting } from '@shared/aegisApiTypes';
 const console = consoleFactory(modulename);
 
 const PERMISSION = 'aegis.settings';
@@ -58,6 +59,15 @@ export async function save(ctx: AuthedCtx) {
 
     try {
         const api = await getGameApi();
+        if (!ctx.admin.hasPermission(AEGIS_STAFF_RULES_PERMISSION)) {
+            const { settings } = await api.get('config/schema').json<{ settings: AegisSetting[] }>();
+            const refused = guardedKeys(changes, settings);
+            if (refused.length) {
+                const blocked = changes.filter((change) => refused.includes(change.key));
+                ctx.admin.logAction(`Refused game settings change without ${AEGIS_STAFF_RULES_PERMISSION}: ${describeChanges(blocked)}`);
+                return send('error', `Nothing was saved. Changing ${refused.join(', ')} needs the permission "Aegis: Staff Rule Settings" (${AEGIS_STAFF_RULES_PERMISSION}).`);
+            }
+        }
         const resp = await api.post('config/batch', { json: { changes } })
             .json<{ ok: boolean; err?: string; key?: string; rev: number }>();
         if (!resp.ok) {

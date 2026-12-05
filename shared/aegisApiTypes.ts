@@ -10,6 +10,8 @@ export type AegisSetting = {
     changed: boolean;
     client: boolean;
     settable: boolean;
+    //true when the setting decides who is staff or what staff may do; only an explicit false is open
+    guarded?: boolean;
     source?: string;
 };
 //live: false means the value takes effect only after a restart or at the player's next join
@@ -26,4 +28,5 @@ export type AegisGameSettingsResp = { error: string } | {
     serverCfg?: string;
 };
 export type AegisChange = { key: string; value: AegisValue } | { key: string; unset: true };
+export const AEGIS_STAFF_RULES_PERMISSION = 'aegis.settings.permissions';
 export type AegisGameSettingsSaveReq = { changes: AegisChange[] };

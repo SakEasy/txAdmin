@@ -80,6 +80,7 @@ export default class AdminStore {
             'players.troll': 'Troll Actions', //all the troll options in the player modal
 
             'aegis.settings': 'Aegis: Game Settings',
+            'aegis.settings.permissions': 'Aegis: Staff Rule Settings',
         };
         //FIXME: pode remover, hardcode na cron function
         this.hardConfigs = {

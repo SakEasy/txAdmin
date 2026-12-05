@@ -8,12 +8,14 @@ This fork keeps txAdmin's UI and MIT licence. Our code lives in files and folder
 |---|---|
 | Game Settings page (`/aegis/game-settings`) | `panel/src/pages/Aegis/`, `shared/aegisSettings.ts` |
 | `GET` and `POST /aegis/gameSettings` | `core/routes/aegis/`, `core/lib/aegis/`, `shared/aegisApiTypes.ts` |
-| Permission `aegis.settings` | `core/modules/AdminStore/index.js` |
+| Permissions `aegis.settings` and `aegis.settings.permissions` | `core/modules/AdminStore/index.js` |
 | Hooks | `core/routes/index.ts`, `core/modules/WebServer/router.ts`, `MainRouter.tsx`, `DesktopNavbar.tsx`, `MainSheets.tsx` |
 
 The page shows every setting the running Aegis server declares, read from the server itself (`GET /Aegis/config/schema` on its dev API), so a new setting appears without a change here. Controls follow the declared type; tables that cannot be set are shown read only. A save sends one batch (`POST /Aegis/config/batch`) that applies as one revision or not at all, and writes one action log line. Friendly names, descriptions and the "needs restart or rejoin" mark come from the game's labels file; a setting without an entry shows its technical name.
 
 It needs a server whose Aegis has those two routes, and the token from the server data folder (`secrets/dev.cfg`), so it only works where the dev API is enabled. The browser never sees the token. No setting names or values of any game are stored in this repository.
+
+Settings that decide who is staff or what staff may do also need `aegis.settings.permissions`. The game marks them (`guarded` in its settings list) and the save route refuses and logs a batch that touches one without that permission. The site treats any key the game does not list as `guarded: false` as guarded. In the game a module is open unless its declaration names `guarded` settings, so a new admin module has to declare them.
 
 ## Run it locally
 

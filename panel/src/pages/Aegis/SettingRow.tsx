@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { SettingItem, SettingItemDesc } from "@/pages/Settings/settingsItems";
 import { controlFor, sourcePath, toText, type AegisDraft } from "@shared/aegisSettings";
-import type { AegisSetting, AegisSettingLabel } from "@shared/aegisApiTypes";
+import { AEGIS_STAFF_RULES_PERMISSION, type AegisSetting, type AegisSettingLabel } from "@shared/aegisApiTypes";
 
 //Browser KeyboardEvent.code to FiveM key mapper names; anything else can still be typed
 const KEY_NAMES: Record<string, string> = {
@@ -55,10 +55,13 @@ type SettingRowProps = {
     draft: AegisDraft | undefined;
     error: string | undefined;
     disabled: boolean;
+    //The setting is a staff rule and this account may only read it
+    locked: boolean;
     onDraft: (key: string, draft: AegisDraft | undefined) => void;
 };
 
-function SettingRow({ setting, label, draft, error, disabled, onDraft }: SettingRowProps) {
+function SettingRow({ setting, label, draft, error, disabled: isBusy, locked, onDraft }: SettingRowProps) {
+    const disabled = isBusy || locked;
     const id = `aegis-${setting.key}`;
     const control = controlFor(setting);
     const name = label?.label ?? setting.key.slice(setting.key.lastIndexOf('.') + 1);
@@ -66,7 +69,7 @@ function SettingRow({ setting, label, draft, error, disabled, onDraft }: Setting
     const fallback = toText(setting.default);
     const text = draft === null ? fallback : draft ?? saved;
     const pending = draft === null ? setting.changed : draft !== undefined && draft !== saved;
-    const canReset = control !== 'readonly' && draft !== null && (setting.changed || text !== fallback);
+    const canReset = !locked && control !== 'readonly' && draft !== null && (setting.changed || text !== fallback);
     const set = (value: string) => onDraft(setting.key, value);
     const lines = text.split('\n').length;
 
@@ -136,6 +139,11 @@ function SettingRow({ setting, label, draft, error, disabled, onDraft }: Setting
                         {label?.live === false && <Badge variant="outline" className="text-info-inline">Needs restart or rejoin</Badge>}
                         {setting.client && <span title="This value is sent to players' games">Sent to players</span>}
                         {control === 'readonly' && <span>Read only: this table can only be changed in its file</span>}
+                        {locked && (
+                            <span className="text-warning-inline">
+                                Read only: needs the permission {AEGIS_STAFF_RULES_PERMISSION}
+                            </span>
+                        )}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 text-xs">
                         {control !== 'readonly' && (
