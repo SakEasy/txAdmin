@@ -279,6 +279,7 @@
     } */
 }
 
+
 /* Aegis: black and white, one orange accent. Appended so upstream token edits merge cleanly. */
 @layer base {
     :root {
@@ -299,6 +300,9 @@
         --border: 0 0% 83%;
         --input: 0 0% 90%;
         --ring: 0 0% 9%;
+        --warning-inline: 39.75 78% 32%;
+        --success-inline: 137 86% 26%;
+        --info-inline: 194.8 83% 31%;
     }
 
     .dark {
@@ -319,5 +323,8 @@
         --border: 0 0% 16%;
         --input: 0 0% 18%;
         --ring: 0 0% 85%;
+        --warning-inline: 47.2 75.9% 62.5%;
+        --success-inline: 136.7 73.1% 60.6%;
+        --info-inline: 191.1 69.2% 61.8%;
     }
 }
