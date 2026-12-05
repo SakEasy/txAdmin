@@ -8,6 +8,7 @@ import consts from "@shared/consts";
 import consoleFactory from '@lib/console';
 import { AuthedAdminType, checkRequestAuth } from "./authLogic";
 import { isString } from "@modules/CacheStore";
+import aegisAutoLogin from './aegisAutoLogin';
 import {
     escapeHtmlAttribute,
     escapeHtmlRawText,
@@ -111,6 +112,8 @@ export default async function getReactIndex(ctx: CtxWithVars | AuthedCtx) {
     let authedAdmin: AuthedAdminType | false = false;
     if (authResult.success) {
         authedAdmin = authResult.admin;
+    } else {
+        authedAdmin = aegisAutoLogin(ctx);
     }
 
     //Preparing vars

@@ -28,6 +28,7 @@ import { isProxy } from 'node:util/types';
 import serveStaticMw from './middlewares/serveStaticMw';
 import serveRuntimeMw from './middlewares/serveRuntimeMw';
 import consts from '@shared/consts';
+import { isLocalAutoLoginOn, localAutoLoginBindError } from '@lib/aegis/localAutoLogin';
 const console = consoleFactory(modulename);
 const nanoid = customAlphabet(dict49, 32);
 
@@ -237,6 +238,10 @@ export default class WebServer {
             //     // }
             // });
             this.httpServer.on('error', listenErrorHandler);
+
+            const autoLoginError = localAutoLoginBindError(isLocalAutoLoginOn(), txHostConfig.netInterface);
+            if (autoLoginError) fatalError.WebServer(3, autoLoginError);
+            if (isLocalAutoLoginOn()) console.warn('Aegis local auto-login is ON.');
 
             const netInterface = txHostConfig.netInterface ?? '0.0.0.0';
             if (txHostConfig.netInterface) {
