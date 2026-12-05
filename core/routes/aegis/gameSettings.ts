@@ -4,14 +4,13 @@ import path from 'node:path';
 import got from '@lib/got';
 import consoleFactory from '@lib/console';
 import { AuthedCtx } from '@modules/WebServer/ctxTypes';
-import { mergeSlideValues, parseDevToken, parseSlideDefaults, slideSaveSchema } from '@lib/aegis/gameSettings';
+import { describeChanges, parseDevToken, saveSchema } from '@lib/aegis/gameSettings';
 import type { ApiToastResp } from '@shared/genericApiTypes';
-import type { AegisGameSettingsResp } from '@shared/aegisApiTypes';
+import type { AegisChange, AegisGameSettingsResp } from '@shared/aegisApiTypes';
 const console = consoleFactory(modulename);
 
 const PERMISSION = 'aegis.settings';
 const NO_PERMISSION = 'You don\'t have permission to manage game settings.';
-const SLIDE_CONFIG = 'resources/[aegis]/Aegis/modules/basic/control/server/config.lua';
 
 
 /**
@@ -25,14 +24,11 @@ const getGameApi = async () => {
     const cfg = await fsp.readFile(path.join(dataPath, 'secrets', 'dev.cfg'), 'utf8').catch(() => '');
     const token = parseDevToken(cfg);
     if (!token) throw new Error('This server has no Aegis dev token, so its settings cannot be managed here.');
-    return {
-        dataPath,
-        api: got.extend({
-            prefixUrl: `http://${child.netEndpoint}/Aegis`,
-            headers: { 'x-aegis-dev': token },
-            retry: { limit: 0 },
-        }),
-    };
+    return got.extend({
+        prefixUrl: `http://${child.netEndpoint}/Aegis`,
+        headers: { 'x-aegis-dev': token },
+        retry: { limit: 0 },
+    });
 };
 
 
@@ -41,10 +37,9 @@ export async function get(ctx: AuthedCtx) {
     if (!ctx.admin.testPermission(PERMISSION, modulename)) return send({ error: NO_PERMISSION });
 
     try {
-        const { api, dataPath } = await getGameApi();
-        const defaults = parseSlideDefaults(await fsp.readFile(path.join(dataPath, SLIDE_CONFIG), 'utf8'));
-        const state = await api.get('config').json<{ values: Record<string, unknown> }>();
-        return send({ defaults, ...mergeSlideValues(defaults, state.values) });
+        const api = await getGameApi();
+        const schema = await api.get('config/schema').json<Exclude<AegisGameSettingsResp, { error: string }>>();
+        return send({ ...schema, serverCfg: txConfig.server.cfgPath });
     } catch (error) {
         return send({ error: (error as Error).message });
     }
@@ -55,29 +50,24 @@ export async function save(ctx: AuthedCtx) {
     const send = (type: ApiToastResp['type'], msg: string) => ctx.send<ApiToastResp>({ type, msg });
     if (!ctx.admin.testPermission(PERMISSION, modulename)) return send('error', NO_PERMISSION);
 
-    const body = slideSaveSchema.safeParse(ctx.request.body);
+    const body = saveSchema.safeParse(ctx.request.body);
     if (!body.success) {
-        const issue = body.error.issues[0];
-        return send('error', `Invalid value ${issue.path.join('.')}: ${issue.message}`);
+        return send('error', 'The changes are not well formed.');
     }
-    const entries = Object.entries(body.data);
-    if (!entries.length) return send('info', 'Nothing to save.');
+    const changes = body.data.changes as AegisChange[];
 
-    const saved: string[] = [];
     try {
-        const { api } = await getGameApi();
-        for (const [field, value] of entries) {
-            const resp = await api.post('config', { json: { key: `control.slide.${field}`, value } })
-                .json<{ ok: boolean; err?: string }>();
-            if (!resp.ok) throw new Error(`The game refused ${field}: ${resp.err ?? 'unknown reason'}.`);
-            saved.push(`${field}=${value}`);
+        const api = await getGameApi();
+        const resp = await api.post('config/batch', { json: { changes } })
+            .json<{ ok: boolean; err?: string; key?: string; rev: number }>();
+        if (!resp.ok) {
+            const at = resp.key ? ` (${resp.key})` : '';
+            return send('error', `Nothing was saved. The game refused: ${resp.err ?? 'unknown reason'}${at}.`);
         }
-        return send('success', 'Saved to the running server.');
+        ctx.admin.logAction(`Changed game settings, revision ${resp.rev}: ${describeChanges(changes)}`);
+        return send('success', `Saved to the running server as revision ${resp.rev}.`);
     } catch (error) {
         console.error(`Failed to save game settings: ${(error as Error).message}`);
-        const partial = saved.length ? ` Already saved: ${saved.join(', ')}.` : '';
-        return send('error', (error as Error).message + partial);
-    } finally {
-        if (saved.length) ctx.admin.logAction(`Changed Slide settings: ${saved.join(', ')}`);
+        return send('error', (error as Error).message);
     }
 }
