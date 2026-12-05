@@ -31,9 +31,9 @@ For watch mode, follow `docs/development.md` with `TXDEV_FXSERVER_PATH` in `.env
 > **Warning: never enable it behind a reverse proxy, tunnel or port forward** (nginx, Cloudflare Tunnel, `ssh -L`, `netsh portproxy`, `tailscale serve`). Through those every visitor looks local, and every visitor would get full control of the server. Nothing in the code can reliably detect this: a default nginx `proxy_pass` or a plain TCP forward passes every check below. Never enable it on a machine other people use.
 
 - txAdmin refuses to start with it unless `TXHOST_INTERFACE` is `127.0.0.1`. That setting also makes txAdmin send its own outgoing requests (update check, recipe downloads) from the loopback address, so expect them to fail, and the game server's endpoints must use the same address, so only this machine can join it.
-- A session is opened only for a browser page load from a loopback socket address, with a `Host` of `127.0.0.1`, `localhost` or `[::1]` on the txAdmin port. Page loads started by another site or a frame, the self-redirect of the legacy pages, requests with `X-Forwarded-*`, `Forwarded` or `X-Real-IP` headers and the in-game menu are not signed in. From then on the normal session, CSRF and permission checks apply.
+- A session is opened only for a browser page load from a loopback socket address, with a `Host` of `127.0.0.1`, `localhost` or `[::1]` on the txAdmin port. Only a page load the user started signs in (typed address, bookmark, link opened from another program): page loads started by a web page (txAdmin's own redirects included) or a frame, requests with `X-Forwarded-*`, `Forwarded` or `X-Real-IP` headers and the in-game menu are not signed in. From then on the normal session, CSRF and permission checks apply.
 - **Any program on the machine can imitate that page load, including the resources of any game server running there.** Treat the switch as giving all of them master access.
-- Logging out does not stick while it is on: the next page load signs in again.
+- Logging out does not stick while it is on: opening the address again signs in again. If a login form shows up (after a logout, or an expired session), open the address again instead of reloading.
 
 Code: `core/lib/aegis/localAutoLogin.ts`, `core/modules/WebServer/aegisAutoLogin.ts`, hooks in `core/modules/WebServer/getReactIndex.ts` and `index.ts`.
 

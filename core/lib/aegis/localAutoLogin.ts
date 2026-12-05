@@ -23,13 +23,12 @@ export const localAutoLoginBindError = (isOn: boolean, netInterface: string | un
 };
 
 export const isLocalAutoLoginRequest = ({ method, socket, headers }: AutoLoginRequest, port: number) => {
-    //Exact host names stop DNS rebinding, the sec-fetch pair stops other sites and pages from triggering it
+    //Exact host names stop DNS rebinding. Only 'none' (typed, bookmarked, opened from an app) is accepted: some
+    //txAdmin pages redirect themselves by script, which would turn another site's visit into a 'same-origin' one
     return method === 'GET'
         && loopbackAddresses.includes(socket.remoteAddress ?? '')
         && relayHeaders.every((name) => headers[name] === undefined)
         && [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`].includes(headers.host as string)
         && headers['sec-fetch-dest'] === 'document'
-        && ['none', 'same-origin'].includes(headers['sec-fetch-site'] as string)
-        //The legacy logout page redirects itself, which would turn another site's visit into a same-origin one
-        && !String(headers.referer ?? '').includes('/legacy/');
+        && headers['sec-fetch-site'] === 'none';
 };

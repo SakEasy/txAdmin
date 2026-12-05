@@ -22,7 +22,7 @@ test('the switch is off unless it is exactly 1', () => {
 
 test('accepts a page load typed into a browser on this machine', () => {
     expect(accepts(request())).toBe(true);
-    expect(accepts(request({ host: 'localhost:40120', 'sec-fetch-site': 'same-origin' }))).toBe(true);
+    expect(accepts(request({ host: 'localhost:40120' }))).toBe(true);
     expect(accepts(request({ host: '[::1]:40120' }, '::1'))).toBe(true);
 });
 
@@ -44,20 +44,15 @@ test('refuses other host names, so DNS rebinding gets no session', () => {
     }
 });
 
-test('refuses anything but a top-level page load started by the user or the site itself', () => {
+test('refuses anything but a top-level page load the user started', () => {
+    //same-origin includes the script redirect of the legacy logout page, which another site can trigger
+    expect(accepts(request({ 'sec-fetch-site': 'same-origin' }))).toBe(false);
     expect(accepts(request({ 'sec-fetch-site': 'cross-site' }))).toBe(false);
     expect(accepts(request({ 'sec-fetch-site': 'same-site' }))).toBe(false);
     expect(accepts(request({ 'sec-fetch-dest': 'iframe' }))).toBe(false);
     expect(accepts(request({ 'sec-fetch-dest': 'empty' }))).toBe(false);
     expect(accepts(request({ 'sec-fetch-dest': undefined, 'sec-fetch-site': undefined }))).toBe(false);
     expect(accepts(request({}, '127.0.0.1', 'POST'))).toBe(false);
-});
-
-test('refuses the self-redirect of a legacy page, which another site can trigger', () => {
-    const from = (path: string) => request({ 'sec-fetch-site': 'same-origin', referer: `http://127.0.0.1:40120${path}` });
-    expect(accepts(from('/legacy/cfgEditor'))).toBe(false);
-    expect(accepts(from('/legacy/adminManager?x=1'))).toBe(false);
-    expect(accepts(from('/admins'))).toBe(true);
 });
 
 test('the switch only starts on a loopback bind', () => {
